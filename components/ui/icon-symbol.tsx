@@ -1,30 +1,47 @@
-// Fallback for using MaterialIcons on Android and web.
+// Material Icons fallback for Android and web. iOS uses SF Symbols (icon-symbol.ios.tsx).
 
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { SymbolWeight, SymbolViewProps } from 'expo-symbols';
-import { ComponentProps } from 'react';
-import { OpaqueColorValue, type StyleProp, type TextStyle } from 'react-native';
+import type { SymbolWeight } from 'expo-symbols';
+import type { ComponentProps } from 'react';
+import type { OpaqueColorValue, StyleProp, TextStyle } from 'react-native';
 
-type IconMapping = Record<SymbolViewProps['name'], ComponentProps<typeof MaterialIcons>['name']>;
-type IconSymbolName = keyof typeof MAPPING;
-
-/**
- * Add your SF Symbols to Material Icons mappings here.
- * - see Material Icons in the [Icons Directory](https://icons.expo.fyi).
- * - see SF Symbols in the [SF Symbols](https://developer.apple.com/sf-symbols/) app.
- */
-const MAPPING = {
+/** SF Symbol name → Material Icon name. Add both when introducing an icon. */
+export const ICON_MAPPING = {
   'house.fill': 'home',
-  'paperplane.fill': 'send',
-  'chevron.left.forwardslash.chevron.right': 'code',
+  calendar: 'calendar-month',
+  'chart.line.uptrend.xyaxis': 'insights',
+  sparkles: 'auto-awesome',
+  'person.crop.circle.fill': 'person',
+  plus: 'add',
   'chevron.right': 'chevron-right',
-} as IconMapping;
+  'chevron.left': 'chevron-left',
+  xmark: 'close',
+  'drop.fill': 'water-drop',
+  'moon.fill': 'bedtime',
+  'bolt.fill': 'bolt',
+  'heart.fill': 'favorite',
+  'face.smiling': 'mood',
+  'exclamationmark.triangle.fill': 'warning',
+  'lock.fill': 'lock',
+  'square.and.arrow.up': 'ios-share',
+  trash: 'delete',
+  'paperplane.fill': 'send',
+  'pills.fill': 'medication',
+  'note.text': 'notes',
+  'info.circle': 'info-outline',
+  checkmark: 'check',
+  pencil: 'edit',
+  'arrow.up.right': 'trending-up',
+  'arrow.down.right': 'trending-down',
+  'shield.fill': 'shield',
+  'leaf.fill': 'spa',
+  'bandage.fill': 'healing',
+  'bubble.left.and.bubble.right.fill': 'forum',
+  'gearshape.fill': 'settings',
+} as const satisfies Record<string, ComponentProps<typeof MaterialIcons>['name']>;
 
-/**
- * An icon component that uses native SF Symbols on iOS, and Material Icons on Android and web.
- * This ensures a consistent look across platforms, and optimal resource usage.
- * Icon `name`s are based on SF Symbols and require manual mapping to Material Icons.
- */
+export type IconSymbolName = keyof typeof ICON_MAPPING;
+
 export function IconSymbol({
   name,
   size = 24,
@@ -37,5 +54,5 @@ export function IconSymbol({
   style?: StyleProp<TextStyle>;
   weight?: SymbolWeight;
 }) {
-  return <MaterialIcons color={color} size={size} name={MAPPING[name]} style={style} />;
+  return <MaterialIcons color={color} size={size} name={ICON_MAPPING[name]} style={style} />;
 }
