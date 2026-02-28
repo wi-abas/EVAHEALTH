@@ -80,7 +80,11 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="check-in" options={{ presentation: 'modal', title: 'Daily check-in' }} />
           <Stack.Screen name="log-period" options={{ presentation: 'modal', title: 'Log period' }} />
-          <Stack.Screen name="profile" options={{ headerShown: false }} />
+          <Stack.Screen name="medications" options={{ title: 'Medications & supplements' }} />
+          <Stack.Screen name="health-profile" options={{ title: 'Health profile' }} />
+          <Stack.Screen name="privacy" options={{ title: 'Privacy & data' }} />
+          <Stack.Screen name="notes" options={{ title: 'Health notes' }} />
+          <Stack.Screen name="summary" options={{ title: 'Health summary' }} />
         </Stack.Protected>
         <Stack.Protected guard={!onboarded}>
           <Stack.Screen name="onboarding" options={{ headerShown: false }} />
