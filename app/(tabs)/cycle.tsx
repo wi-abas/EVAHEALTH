@@ -4,7 +4,6 @@ import { StyleSheet, View } from 'react-native';
 
 import { MonthCalendar } from '@/components/cycle/month-calendar';
 import { PhaseCard } from '@/components/cycle/phase-card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
@@ -170,8 +169,6 @@ export default function CycleScreen() {
           diagnosis — but it may be worth discussing with a doctor.
         </Notice>
       )}
-
-      {cycle.cycles.length > 0 && <Badge label={`${cycle.periods.length} periods logged`} />}
     </Screen>
   );
 }
