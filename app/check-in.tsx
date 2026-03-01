@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -26,6 +26,7 @@ import {
 import type { Scale5 } from '@/lib/domain/types';
 import { LIMITS } from '@/lib/domain/validation';
 import { deleteLog, upsertLog } from '@/lib/store/mutations';
+import { confirmDestructive } from '@/lib/ui/confirm';
 
 export default function CheckInScreen() {
   const params = useLocalSearchParams<{ date?: string }>();
@@ -73,17 +74,10 @@ export default function CheckInScreen() {
   };
 
   const remove = () =>
-    Alert.alert('Delete this check-in?', 'This removes the entry for this day. It can’t be undone.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          update((d) => deleteLog(d, date));
-          router.back();
-        },
-      },
-    ]);
+    confirmDestructive('Delete this check-in?', 'This removes the entry for this day. It can’t be undone.', 'Delete', () => {
+      update((d) => deleteLog(d, date));
+      router.back();
+    });
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
