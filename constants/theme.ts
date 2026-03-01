@@ -2,8 +2,9 @@
  * EvaHealth design tokens.
  *
  * Calm, warm neutrals with a deep plum anchor and soft lavender accents.
- * Phase colours are muted so the calendar reads as informative rather than
- * alarming. Keep every colour in this file — screens consume tokens only.
+ * Phase colours are a validated categorical set (dataviz validator: lightness
+ * band, chroma floor, CVD separation >= 8, normal-vision >= 15, 3:1 contrast)
+ * in both light and dark mode. Re-run the validator before changing them. Keep every colour in this file — screens consume tokens only.
  */
 
 import { Platform } from 'react-native';
@@ -69,13 +70,13 @@ const light: Palette = {
   danger: '#B4475B',
   dangerSoft: '#F7E3E7',
   phase: {
-    menstrual: '#C9677A',
+    menstrual: '#C24F6B',
     menstrualSoft: '#F6E1E5',
-    follicular: '#6E9E86',
-    follicularSoft: '#E3EFE8',
-    fertile: '#D39A5B',
+    follicular: '#1F88B0',
+    follicularSoft: '#E1F0F6',
+    fertile: '#B06E15',
     fertileSoft: '#F8EBDB',
-    luteal: '#8C7DB8',
+    luteal: '#7D5BC7',
     lutealSoft: '#ECE7F6',
   },
   chart: { primary: '#4A3B6B', secondary: '#CBBFF4', grid: 'rgba(74, 59, 107, 0.08)' },
@@ -108,13 +109,13 @@ const dark: Palette = {
   danger: '#E58A9C',
   dangerSoft: '#3D2128',
   phase: {
-    menstrual: '#E58A9C',
+    menstrual: '#E0647F',
     menstrualSoft: '#3D2128',
-    follicular: '#8DC4A8',
-    follicularSoft: '#1F3129',
-    fertile: '#E3B07A',
+    follicular: '#2FA3CC',
+    follicularSoft: '#16303B',
+    fertile: '#CC8730',
     fertileSoft: '#3A2D1D',
-    luteal: '#B3A6E0',
+    luteal: '#9878E6',
     lutealSoft: '#2D2740',
   },
   chart: { primary: '#CBBFF4', secondary: '#5A4E78', grid: 'rgba(203, 191, 244, 0.08)' },
