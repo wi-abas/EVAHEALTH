@@ -21,11 +21,14 @@ export function todaySuggestions(
   const log = data.logs[today];
   const next = cycle.predictions[0];
 
-  if (cycle.inPeriod && !data.periodDays[today]) {
+  // A period logged yesterday is very likely still ongoing today.
+  const periodOngoing = cycle.inPeriod || cycle.phase.phase === 'menstrual';
+
+  if (periodOngoing && !data.periodDays[today]) {
     out.push({ id: 'flow', text: 'Log today’s flow to keep period length accurate.', action: 'log-flow' });
   } else if (!cycle.periods.length) {
     out.push({ id: 'first-period', text: 'Log your last period so EvaHealth can estimate your cycle.', action: 'log-period' });
-  } else if (next && today >= next.earliest && !cycle.inPeriod) {
+  } else if (next && today >= next.earliest && !periodOngoing) {
     out.push({ id: 'period-soon', text: 'Your period may start around now — log it when it does.', action: 'log-period' });
   }
 

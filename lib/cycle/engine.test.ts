@@ -181,6 +181,12 @@ describe('summarizeCycle — phases', () => {
     expect(summarizeCycle(days, addDays(last, 2)).phase).toMatchObject({ phase: 'menstrual', cycleDay: 3 });
   });
 
+  it('does not let an in-progress period shorten the period-length estimate', () => {
+    const s = summarizeCycle([{ date: '2026-11-28', flow: 'heavy' }], '2026-11-29');
+    expect(s.stats.predictionPeriodLength).toBe(5);
+    expect(s.phase.phase).toBe('menstrual');
+  });
+
   it('is follicular after the period, before the fertile window', () => {
     expect(summarizeCycle(days, addDays(last, 6)).phase.phase).toBe('follicular');
   });

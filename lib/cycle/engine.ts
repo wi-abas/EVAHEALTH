@@ -425,8 +425,12 @@ export function summarizeCycle(
 ): CycleSummary {
   const periods = derivePeriods(periodDays).filter((p) => p.start <= today);
   const cycles = deriveCycles(periods);
-  const stats = computeStats(cycles, periods, options);
   const last = periods[periods.length - 1];
+  // A period whose last logged day is today or yesterday may still be going;
+  // counting it would understate average period length (e.g. 1 day on day 2).
+  const possiblyOngoing = !!last && diffDays(last.end, today) <= 1;
+  const completedPeriods = possiblyOngoing ? periods.slice(0, -1) : periods;
+  const stats = computeStats(cycles, completedPeriods, options);
   const currentCycleStart = last?.start ?? null;
   const inPeriod = !!last && today >= last.start && today <= last.end;
   const predictions = predictPeriods(currentCycleStart, stats, today);
