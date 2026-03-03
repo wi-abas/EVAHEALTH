@@ -17,7 +17,7 @@ const TILES: { metric: Metric; label: string; unit: string }[] = [
 /** 7-day averages with change vs the previous week (only when meaningful). */
 export function WeekOverview({ report }: { report: InsightReport }) {
   const p = usePalette();
-  const { current, changes } = report.week;
+  const { current, previous, changes } = report.week;
 
   return (
     <View style={styles.row}>
@@ -54,7 +54,13 @@ export function WeekOverview({ report }: { report: InsightReport }) {
                 </>
               ) : (
                 <AppText variant="caption" tone="subtle">
-                  {avg === undefined ? 'Not logged' : (current.counts[t.metric] ?? 0) < 3 ? `${current.counts[t.metric]} days` : 'Steady'}
+                  {avg === undefined
+                    ? 'Not logged'
+                    : (current.counts[t.metric] ?? 0) < 3
+                      ? `${current.counts[t.metric]} of 7 days`
+                      : (previous.counts[t.metric] ?? 0) < 3
+                        ? 'No prior week'
+                        : 'Steady'}
                 </AppText>
               )}
             </View>
