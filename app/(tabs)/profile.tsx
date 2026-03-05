@@ -1,205 +1,104 @@
+import Constants from 'expo-constants';
+import { router } from 'expo-router';
 import React from 'react';
-import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Card } from '@/components/ui/card';
+import { LinkRow } from '@/components/ui/list-row';
+import { Screen } from '@/components/ui/screen';
+import { Section } from '@/components/ui/section';
+import { SegmentedControl } from '@/components/ui/segmented-control';
+import { AppText } from '@/components/ui/text';
+import { Spacing } from '@/constants/theme';
+import { useHealthStore } from '@/context/health-store';
 import { useThemePreference } from '@/context/theme-context';
+import { usePalette } from '@/hooks/use-palette';
+import { MEDICAL_DISCLAIMER } from '@/lib/content/privacy';
 
-const profile = {
-  name: 'Anna Rivera',
-  email: 'anna@evahealth.app',
-  status: 'Premium',
-  statusNote: 'Active until Aug 12',
-};
-
-export default function SettingsScreen() {
+export default function ProfileScreen() {
+  const p = usePalette();
+  const { data, age } = useHealthStore();
   const { preference, setPreference } = useThemePreference();
+  const name = data.profile.name;
+  const activeMeds = data.medications.filter((m) => !m.endDate || m.endDate >= new Date().toISOString().slice(0, 10)).length;
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-        <Text style={styles.title}>Settings</Text>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Profile</Text>
-          <View style={styles.profileCard}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{profile.name.charAt(0)}</Text>
-            </View>
-            <View style={styles.profileInfo}>
-              <Text style={styles.profileName}>{profile.name}</Text>
-              <Text style={styles.profileEmail}>{profile.email}</Text>
-            </View>
-            <View style={styles.statusPill}>
-              <Text style={styles.statusText}>{profile.status}</Text>
-            </View>
-          </View>
-          <Text style={styles.statusNote}>{profile.statusNote}</Text>
+    <Screen title="Profile">
+      <Card style={styles.profileCard}>
+        <View style={[styles.avatar, { backgroundColor: p.primarySoft }]}>
+          <AppText variant="title" tone="primary">
+            {(name?.[0] ?? 'E').toUpperCase()}
+          </AppText>
         </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Theme</Text>
-          <View style={styles.themeRow}>
-            {(['light', 'dark', 'system'] as const).map((option) => {
-              const isActive = preference === option;
-              return (
-                <TouchableOpacity
-                  key={option}
-                  onPress={() => setPreference(option)}
-                  style={[styles.themeButton, isActive && styles.themeButtonActive]}>
-                  <Text style={[styles.themeButtonText, isActive && styles.themeButtonTextActive]}>
-                    {option.charAt(0).toUpperCase() + option.slice(1)}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-          <Text style={styles.helperText}>Switch between light, dark, or follow your system.</Text>
+        <View style={styles.flex}>
+          <AppText variant="heading">{name ?? 'You'}</AppText>
+          <AppText variant="caption" tone="muted">
+            {[age !== undefined && `${age} years`, `${Object.keys(data.logs).length} check-ins`, `${data.notes.length} notes`]
+              .filter(Boolean)
+              .join(' · ')}
+          </AppText>
         </View>
+      </Card>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Account</Text>
-          <View style={styles.rowItem}>
-            <Text style={styles.rowLabel}>Profile details</Text>
-            <Text style={styles.rowValue}>View</Text>
-          </View>
-          <View style={styles.rowItem}>
-            <Text style={styles.rowLabel}>Premium status</Text>
-            <Text style={styles.rowValue}>{profile.status}</Text>
-          </View>
-          <View style={styles.rowItem}>
-            <Text style={styles.rowLabel}>Subscription</Text>
-            <Text style={styles.rowValue}>Manage</Text>
-          </View>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+      <Section title="Health">
+        <Card variant="flat" padding={Spacing.lg}>
+          <LinkRow icon="heart.fill" label="Health profile" description="Cycle basics, conditions, allergies" onPress={() => router.push('/health-profile')} />
+          <LinkRow
+            divider
+            icon="pills.fill"
+            label="Medications & supplements"
+            value={activeMeds ? String(activeMeds) : undefined}
+            onPress={() => router.push('/medications')}
+          />
+          <LinkRow divider icon="note.text" label="Health notes" value={data.notes.length ? String(data.notes.length) : undefined} onPress={() => router.push('/notes')} />
+          <LinkRow
+            divider
+            icon="square.and.arrow.up"
+            label="Summary for appointments"
+            description="A clear overview to share with a clinician"
+            onPress={() => router.push('/summary')}
+          />
+        </Card>
+      </Section>
+
+      <Section title="Privacy & data">
+        <Card variant="flat" padding={Spacing.lg}>
+          <LinkRow
+            icon="lock.fill"
+            label="Privacy, Eva & your data"
+            description={data.consent.cloudAiEnabled ? 'Cloud Eva replies on' : 'Everything stays on this device'}
+            onPress={() => router.push('/privacy')}
+          />
+        </Card>
+      </Section>
+
+      <Section title="Appearance">
+        <SegmentedControl
+          accessibilityLabel="Theme"
+          options={[
+            { value: 'light', label: 'Light' },
+            { value: 'dark', label: 'Dark' },
+            { value: 'system', label: 'System' },
+          ]}
+          value={preference}
+          onChange={setPreference}
+        />
+      </Section>
+
+      <Card variant="muted">
+        <AppText variant="caption" tone="muted">
+          {MEDICAL_DISCLAIMER}
+        </AppText>
+        <AppText variant="caption" tone="subtle" style={{ marginTop: Spacing.sm }}>
+          EvaHealth {Constants.expoConfig?.version ?? ''}
+        </AppText>
+      </Card>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: '#F5F5F0',
-  },
-  container: {
-    padding: 24,
-    paddingBottom: 36,
-    gap: 22,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '600',
-    color: '#2B2633',
-  },
-  section: {
-    gap: 12,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    color: '#4A3B6B',
-    fontWeight: '600',
-  },
-  profileCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    padding: 16,
-    shadowColor: '#1E1632',
-    shadowOpacity: 0.08,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 2,
-  },
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#E3DCF5',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#4A3B6B',
-  },
-  profileInfo: {
-    flex: 1,
-  },
-  profileName: {
-    fontSize: 16,
-    color: '#2B2633',
-    fontWeight: '600',
-  },
-  profileEmail: {
-    fontSize: 13,
-    color: '#8C859B',
-    marginTop: 2,
-  },
-  statusPill: {
-    backgroundColor: '#4A3B6B',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-  },
-  statusText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  statusNote: {
-    fontSize: 12,
-    color: '#8C859B',
-  },
-  themeRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  themeButton: {
-    flex: 1,
-    paddingVertical: 12,
-    borderRadius: 14,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: 'rgba(74, 59, 107, 0.2)',
-    alignItems: 'center',
-  },
-  themeButtonActive: {
-    backgroundColor: '#4A3B6B',
-    borderColor: '#4A3B6B',
-  },
-  themeButtonText: {
-    fontSize: 13,
-    color: '#4A3B6B',
-    fontWeight: '600',
-  },
-  themeButtonTextActive: {
-    color: '#FFFFFF',
-  },
-  helperText: {
-    fontSize: 12,
-    color: '#8C859B',
-  },
-  rowItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    padding: 14,
-    borderRadius: 16,
-    shadowColor: '#1E1632',
-    shadowOpacity: 0.04,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 1,
-  },
-  rowLabel: {
-    fontSize: 14,
-    color: '#2B2633',
-  },
-  rowValue: {
-    fontSize: 13,
-    color: '#8C859B',
-  },
+  profileCard: { flexDirection: 'row', alignItems: 'center', gap: Spacing.lg },
+  avatar: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  flex: { flex: 1, gap: 2 },
 });
