@@ -1,138 +1,162 @@
-import React, { useEffect, useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { fetchMessages, insertUserMessage, sendChatToEva } from '@/lib/chat-service';
-import { fetchUserProfile } from '@/lib/user-service';
+import { MessageBubble } from '@/components/eva/message-bubble';
+import { SUGGESTED_QUESTIONS } from '@/components/home/ask-eva-card';
+import { IconSymbol } from '@/components/ui/icon-symbol';
+import { AppText } from '@/components/ui/text';
+import { FontFamily, Radius, Spacing } from '@/constants/theme';
+import { useHealthStore } from '@/context/health-store';
+import { usePalette } from '@/hooks/use-palette';
+import { newId } from '@/lib/domain/id';
+import type { ChatMessage } from '@/lib/domain/types';
+import { createCloudClient } from '@/lib/eva/cloud-client';
+import { askEva } from '@/lib/eva/eva';
+import { deviceStorage } from '@/lib/storage/device-storage';
+import { appendChat, clearChat } from '@/lib/store/mutations';
+import { confirmDestructive } from '@/lib/ui/confirm';
 
-type ChatMessage = {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-};
+const MAX_INPUT = 1000;
 
-const fallbackWelcome: ChatMessage = {
-  id: 'welcome',
-  role: 'assistant',
-  content:
-    "Hi! I'm Eva. Ask me anything about your sleep, cycle, or mood patterns, and I'll help you spot trends.",
-};
-
-export default function ChatScreen() {
-  const [messages, setMessages] = useState<ChatMessage[]>([fallbackWelcome]);
+export default function EvaScreen() {
+  const p = usePalette();
+  const params = useLocalSearchParams<{ q?: string }>();
+  const { data, cycle, report, today, update } = useHealthStore();
   const [input, setInput] = useState('');
-  const [userName, setUserName] = useState('Anna');
-  const [userId] = useState('current-user-id');
+  const [sending, setSending] = useState(false);
+  // When history is off, the conversation lives only in memory.
+  const [ephemeral, setEphemeral] = useState<ChatMessage[]>([]);
+  const scrollRef = useRef<ScrollView>(null);
+  const cloud = useMemo(() => createCloudClient(deviceStorage), []);
+
+  const messages = data.consent.chatHistoryEnabled ? data.chat : ephemeral;
 
   useEffect(() => {
-    const loadProfile = async () => {
-      const profile = await fetchUserProfile(userId);
-      if (profile?.full_name) {
-        setUserName(profile.full_name.split(' ')[0] ?? profile.full_name);
-      }
-    };
+    if (params.q) setInput(String(params.q).slice(0, MAX_INPUT));
+  }, [params.q]);
 
-    const loadMessages = async () => {
-      const data = await fetchMessages(userId);
-      if (data.length) {
-        setMessages(
-          data.map((item) => ({
-            id: item.id,
-            role: item.role,
-            content: item.content,
-          }))
-        );
-      }
-    };
+  useEffect(() => {
+    const t = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 50);
+    return () => clearTimeout(t);
+  }, [messages.length, sending]);
 
-    loadProfile();
-    loadMessages();
-  }, [userId]);
-
-  const handleSend = async () => {
-    if (!input.trim()) {
-      return;
-    }
-
-    const content = input.trim();
-    setInput('');
-
-    const optimistic: ChatMessage = {
-      id: `${Date.now()}-user`,
-      role: 'user',
-      content,
-    };
-
-    setMessages((prev) => [...prev, optimistic]);
-    await insertUserMessage(userId, content);
-
-    const response = await sendChatToEva(userId, content);
-    const replyText =
-      response?.reply ??
-      `Thanks ${userName}! I'm ready to help. When we connect to the LLM, I'll respond with personalized guidance.`;
-
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `${Date.now()}-assistant`,
-        role: 'assistant',
-        content: replyText,
-      },
-    ]);
+  const record = (msgs: ChatMessage[]) => {
+    if (data.consent.chatHistoryEnabled) update((d) => appendChat(d, msgs));
+    else setEphemeral((e) => [...e, ...msgs]);
   };
 
+  const send = async (text = input) => {
+    const question = text.trim();
+    if (!question || sending) return;
+    setInput('');
+    const userMsg: ChatMessage = { id: newId(), role: 'user', content: question, createdAt: new Date().toISOString() };
+    record([userMsg]);
+    setSending(true);
+    try {
+      const reply = await askEva({
+        question,
+        data: { ...data, chat: messages },
+        cycle,
+        report,
+        today,
+        cloud: data.consent.cloudAiEnabled ? cloud : undefined,
+        newId,
+      });
+      record([reply]);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const clear = () =>
+    confirmDestructive('Clear conversation?', 'This deletes your chat with Eva from this device.', 'Clear', () => {
+      update(clearChat);
+      setEphemeral([]);
+    });
+
+  const modeLabel = !data.consent.aiContextEnabled
+    ? 'Personal context off'
+    : data.consent.cloudAiEnabled && cloud
+      ? 'Cloud replies on'
+      : 'On-device';
+
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: p.background }]}>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}>
         <View style={styles.header}>
-          <Text style={styles.title}>Chat with Eva</Text>
-          <Text style={styles.subtitle}>Your private health assistant</Text>
+          <View style={styles.flex}>
+            <AppText variant="title">Eva</AppText>
+            <AppText variant="caption" tone="muted">
+              {`Your health companion · ${modeLabel}`}
+            </AppText>
+          </View>
+          {messages.length > 0 && (
+            <Pressable accessibilityRole="button" accessibilityLabel="Clear conversation" onPress={clear} hitSlop={10}>
+              <IconSymbol name="trash" size={20} color={p.textMuted} />
+            </Pressable>
+          )}
         </View>
 
-        <ScrollView
-          contentContainerStyle={styles.messages}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled">
-          {messages.map((message) => (
-            <View
-              key={message.id}
-              style={[
-                styles.messageBubble,
-                message.role === 'user' ? styles.userBubble : styles.assistantBubble,
-              ]}>
-              <Text
-                style={[
-                  styles.messageText,
-                  message.role === 'user' ? styles.userText : styles.assistantText,
-                ]}>
-                {message.content}
-              </Text>
+        <ScrollView ref={scrollRef} contentContainerStyle={styles.messages} keyboardShouldPersistTaps="handled">
+          {messages.length === 0 && (
+            <View style={styles.intro}>
+              <AppText variant="heading">Hi{data.profile.name ? ` ${data.profile.name}` : ''}, I’m Eva.</AppText>
+              <AppText variant="callout" tone="muted">
+                I can explain health terms, summarise what you’ve logged, and point out patterns in your entries. I
+                always say when something is an estimate, and I’ll tell you when it’s worth seeing a professional. I
+                can’t diagnose or recommend medication.
+              </AppText>
+              <View style={styles.suggestions}>
+                {SUGGESTED_QUESTIONS.map((q) => (
+                  <Pressable
+                    key={q}
+                    accessibilityRole="button"
+                    onPress={() => send(q)}
+                    style={({ pressed }) => [styles.suggestion, { backgroundColor: p.surface, borderColor: p.border }, pressed && { opacity: 0.7 }]}>
+                    <AppText variant="callout">{q}</AppText>
+                  </Pressable>
+                ))}
+              </View>
+              <AppText variant="caption" tone="subtle">
+                In an emergency call 112. Eva is not a substitute for medical care.
+              </AppText>
             </View>
+          )}
+          {messages.map((m) => (
+            <MessageBubble key={m.id} message={m} />
           ))}
+          {sending && (
+            <View style={[styles.typing, { backgroundColor: p.surface }]} accessibilityLabel="Eva is replying">
+              <ActivityIndicator size="small" color={p.primary} />
+              <AppText variant="caption" tone="muted">
+                Eva is looking at your entries…
+              </AppText>
+            </View>
+          )}
         </ScrollView>
 
-        <View style={styles.inputRow}>
+        <View style={[styles.inputBar, { borderTopColor: p.border, backgroundColor: p.background }]}>
           <TextInput
-            style={styles.input}
             value={input}
-            onChangeText={setInput}
-            placeholder="Type a message"
-            placeholderTextColor="#9B95A9"
+            onChangeText={(t) => setInput(t.slice(0, MAX_INPUT))}
+            placeholder="Ask Eva anything about your health"
+            placeholderTextColor={p.textSubtle}
+            multiline
+            accessibilityLabel="Message Eva"
+            style={[styles.input, { backgroundColor: p.surface, color: p.text, borderColor: p.border }]}
+            onSubmitEditing={() => send()}
+            blurOnSubmit={false}
           />
-          <TouchableOpacity style={styles.sendButton} onPress={handleSend}>
-            <Text style={styles.sendButtonText}>Send</Text>
-          </TouchableOpacity>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Send"
+            disabled={!input.trim() || sending}
+            onPress={() => send()}
+            style={[styles.send, { backgroundColor: p.primary, opacity: !input.trim() || sending ? 0.4 : 1 }]}>
+            <IconSymbol name="paperplane.fill" size={18} color={p.primaryText} />
+          </Pressable>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -140,86 +164,15 @@ export default function ChatScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: '#F5F5F0',
-  },
-  flex: {
-    flex: 1,
-  },
-  header: {
-    paddingHorizontal: 24,
-    paddingTop: 8,
-    paddingBottom: 12,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: '600',
-    color: '#2B2633',
-  },
-  subtitle: {
-    fontSize: 13,
-    color: '#8C859B',
-    marginTop: 4,
-  },
-  messages: {
-    paddingHorizontal: 24,
-    paddingBottom: 16,
-    gap: 12,
-  },
-  messageBubble: {
-    maxWidth: '80%',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 16,
-  },
-  assistantBubble: {
-    alignSelf: 'flex-start',
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: 'rgba(74, 59, 107, 0.1)',
-  },
-  userBubble: {
-    alignSelf: 'flex-end',
-    backgroundColor: '#4A3B6B',
-  },
-  messageText: {
-    fontSize: 14,
-    lineHeight: 20,
-  },
-  assistantText: {
-    color: '#2B2633',
-  },
-  userText: {
-    color: '#FFFFFF',
-  },
-  inputRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    padding: 16,
-    backgroundColor: '#F5F5F0',
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(74, 59, 107, 0.1)',
-  },
-  input: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    fontSize: 14,
-    color: '#2B2633',
-  },
-  sendButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 16,
-    backgroundColor: '#4A3B6B',
-  },
-  sendButtonText: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '600',
-  },
+  safe: { flex: 1 },
+  flex: { flex: 1 },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: Spacing.gutter, paddingTop: Spacing.sm, paddingBottom: Spacing.md },
+  messages: { paddingHorizontal: Spacing.gutter, paddingBottom: Spacing.xl, gap: Spacing.md },
+  intro: { gap: Spacing.md, paddingTop: Spacing.sm },
+  suggestions: { gap: Spacing.sm },
+  suggestion: { borderWidth: 1, borderRadius: Radius.md, paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md },
+  typing: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, alignSelf: 'flex-start', paddingHorizontal: Spacing.lg, paddingVertical: Spacing.md, borderRadius: Radius.lg },
+  inputBar: { flexDirection: 'row', alignItems: 'flex-end', gap: Spacing.sm, padding: Spacing.md, borderTopWidth: StyleSheet.hairlineWidth },
+  input: { flex: 1, fontFamily: FontFamily.regular, fontSize: 15, borderWidth: 1, borderRadius: Radius.lg, paddingHorizontal: Spacing.lg, paddingTop: 12, paddingBottom: 12, maxHeight: 120 },
+  send: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
 });
