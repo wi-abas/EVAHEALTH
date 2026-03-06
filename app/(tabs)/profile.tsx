@@ -17,10 +17,10 @@ import { MEDICAL_DISCLAIMER } from '@/lib/content/privacy';
 
 export default function ProfileScreen() {
   const p = usePalette();
-  const { data, age } = useHealthStore();
+  const { data, age, today } = useHealthStore();
   const { preference, setPreference } = useThemePreference();
   const name = data.profile.name;
-  const activeMeds = data.medications.filter((m) => !m.endDate || m.endDate >= new Date().toISOString().slice(0, 10)).length;
+  const activeMeds = data.medications.filter((m) => !m.endDate || m.endDate >= today).length;
 
   return (
     <Screen title="Profile">
