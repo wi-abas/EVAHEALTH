@@ -24,6 +24,8 @@ export function exportJSON(data: HealthData, now: Date = new Date()): string {
   );
 }
 
+const dayCount = (n: number | null | undefined) => `${n} day${n === 1 ? '' : 's'}`;
+
 const UNITS: Record<Metric, string> = { mood: '/5', energy: '/5', sleepHours: ' h', sleepQuality: '/5', pain: '/10' };
 
 export function appointmentSummary(
@@ -46,12 +48,12 @@ export function appointmentSummary(
   if (!cycle.periods.length) lines.push('  No periods logged.');
   else {
     lines.push(`  Periods logged in period covered: ${recentPeriods.length}`);
-    for (const p of recentPeriods) lines.push(`   • ${p.start} (${p.length} days)`);
+    for (const p of recentPeriods) lines.push(`   • ${p.start} (${dayCount(p.length)})`);
     if (s.averageLength !== null)
       lines.push(
         `  Average cycle length: ${s.averageLength} days (range ${s.shortest}–${s.longest}, ${s.sampleSize} cycles)`
       );
-    if (s.averagePeriodLength !== null) lines.push(`  Average period length: ${s.averagePeriodLength} days`);
+    if (s.averagePeriodLength !== null) lines.push(`  Average period length: ${dayCount(s.averagePeriodLength)}`);
     const excluded = cycle.cycles.filter((c) => c.excluded);
     if (excluded.length) lines.push(`  Cycles excluded as possibly incomplete logs: ${excluded.length}`);
     if (cycle.irregularity.signals.length)
@@ -64,12 +66,12 @@ export function appointmentSummary(
   lines.push(`  Days with a check-in: ${w.daysLogged} of ${days}`);
   for (const m of Object.keys(METRIC_LABELS) as Metric[]) {
     const v = w.averages[m];
-    if (v !== undefined) lines.push(`  Average ${METRIC_LABELS[m].toLowerCase()}: ${v}${UNITS[m]} (${w.counts[m]} days)`);
+    if (v !== undefined) lines.push(`  Average ${METRIC_LABELS[m].toLowerCase()}: ${v}${UNITS[m]} (${dayCount(w.counts[m])})`);
   }
   const top = topSymptoms(w.symptomCounts, 8);
   if (top.length) {
     lines.push('  Most frequent symptoms:');
-    for (const t of top) lines.push(`   • ${t.label}: ${t.count} days`);
+    for (const t of top) lines.push(`   • ${t.label}: ${dayCount(t.count)}`);
   }
   lines.push('');
 

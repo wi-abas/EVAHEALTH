@@ -37,7 +37,8 @@ describe('appointmentSummary', () => {
     const cycle = summarizeCycle(d.periodDays, TODAY);
     const text = appointmentSummary(d, cycle, generateInsights(d.logs, cycle, TODAY), TODAY);
     expect(text).toContain('Average cycle length: 28 days');
-    expect(text).toContain('Cramps: 1 days');
+    expect(text).toContain('Cramps: 1 day');
+    expect(text).not.toContain('1 days');
     expect(text).toContain('Iron 14mg [supplement]');
   });
 });
