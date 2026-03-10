@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
+import { Platform } from 'react-native';
 
 import { HapticTab } from '@/components/haptic-tab';
 import { IconSymbol } from '@/components/ui/icon-symbol';
@@ -15,8 +16,15 @@ export default function TabLayout() {
         tabBarButton: HapticTab,
         tabBarActiveTintColor: p.tabIconSelected,
         tabBarInactiveTintColor: p.tabIconDefault,
-        tabBarLabelStyle: { fontFamily: FontFamily.medium, fontSize: 11 },
-        tabBarStyle: { borderTopColor: p.border, backgroundColor: p.background },
+        // Poppins has tall ascenders; an explicit line height and a little
+        // extra bar height stop labels being clipped (seen on web).
+        tabBarLabelStyle: { fontFamily: FontFamily.medium, fontSize: 11, lineHeight: 14 },
+        tabBarItemStyle: { paddingVertical: 4 },
+        tabBarStyle: {
+          borderTopColor: p.border,
+          backgroundColor: p.background,
+          ...(Platform.OS === 'web' ? { height: 64 } : null),
+        },
       }}>
       <Tabs.Screen
         name="index"

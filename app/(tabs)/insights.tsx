@@ -16,6 +16,7 @@ import { Spacing } from '@/constants/theme';
 import { useHealthStore } from '@/context/health-store';
 import { usePalette } from '@/hooks/use-palette';
 import { addDays } from '@/lib/domain/dates';
+import { plural } from '@/lib/ui/plural';
 import {
   dailySeries,
   METRIC_LABELS,
@@ -70,7 +71,7 @@ export default function InsightsScreen() {
   const maxSymptom = Math.max(1, ...symptoms.map((s) => s.count));
 
   return (
-    <Screen title="Insights" subtitle={`${report.month.daysLogged} check-ins in the last 30 days`}>
+    <Screen title="Insights" subtitle={`${plural(report.month.daysLogged, 'check-in')} in the last 30 days`}>
       <SegmentedControl options={METRICS} value={metric} onChange={setMetric} accessibilityLabel="Metric" />
 
       <Card style={{ gap: Spacing.md }}>
@@ -132,7 +133,7 @@ export default function InsightsScreen() {
         <Section title="Most logged symptoms · 30 days">
           <Card variant="flat" style={{ gap: Spacing.md }}>
             {symptoms.map((s) => (
-              <View key={s.id} style={styles.symptomRow} accessibilityLabel={`${s.label}: ${s.count} days`}>
+              <View key={s.id} style={styles.symptomRow} accessibilityLabel={`${s.label}: ${plural(s.count, 'day')}`}>
                 <AppText variant="callout" style={styles.symptomLabel} numberOfLines={1}>
                   {s.label}
                 </AppText>

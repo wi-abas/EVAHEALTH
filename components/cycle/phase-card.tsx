@@ -9,6 +9,7 @@ import { usePalette } from '@/hooks/use-palette';
 import type { CycleSummary } from '@/lib/cycle/engine';
 import { diffDays, formatShort, type ISODate } from '@/lib/domain/dates';
 import { CONFIDENCE_LABEL, confidenceTone, PHASE_DESCRIPTION, PHASE_TITLE, phaseColors } from '@/lib/ui/phase';
+import { plural } from '@/lib/ui/plural';
 
 import { CycleTimeline } from './cycle-timeline';
 
@@ -22,7 +23,7 @@ export function nextPeriodText(summary: CycleSummary, today: ISODate): string | 
   if (summary.inPeriod) return `Next estimated around ${formatShort(next.start)}`;
   const inDays = diffDays(today, next.start);
   if (today >= next.earliest) return `Could start any day (window ${formatShort(next.earliest)} – ${formatShort(next.latest)})`;
-  return `In about ${inDays} days · ${formatShort(next.earliest)} – ${formatShort(next.latest)}`;
+  return `In about ${plural(inDays, 'day')} · ${formatShort(next.earliest)} – ${formatShort(next.latest)}`;
 }
 
 export function PhaseCard({ summary, today, compact }: { summary: CycleSummary; today: ISODate; compact?: boolean }) {

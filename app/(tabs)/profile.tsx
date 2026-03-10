@@ -14,6 +14,7 @@ import { useHealthStore } from '@/context/health-store';
 import { useThemePreference } from '@/context/theme-context';
 import { usePalette } from '@/hooks/use-palette';
 import { MEDICAL_DISCLAIMER } from '@/lib/content/privacy';
+import { plural } from '@/lib/ui/plural';
 
 export default function ProfileScreen() {
   const p = usePalette();
@@ -33,7 +34,7 @@ export default function ProfileScreen() {
         <View style={styles.flex}>
           <AppText variant="heading">{name ?? 'You'}</AppText>
           <AppText variant="caption" tone="muted">
-            {[age !== undefined && `${age} years`, `${Object.keys(data.logs).length} check-ins`, `${data.notes.length} notes`]
+            {[age !== undefined && `${age} years`, plural(Object.keys(data.logs).length, 'check-in'), plural(data.notes.length, 'note')]
               .filter(Boolean)
               .join(' · ')}
           </AppText>

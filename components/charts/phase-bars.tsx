@@ -6,6 +6,7 @@ import { Spacing } from '@/constants/theme';
 import { usePalette } from '@/hooks/use-palette';
 import type { PhaseMetricAverage } from '@/lib/insights/engine';
 import { phaseColors, PHASE_TITLE } from '@/lib/ui/phase';
+import { plural } from '@/lib/ui/plural';
 
 /**
  * Average of one metric per estimated phase. Every bar is directly labelled
@@ -22,7 +23,7 @@ export function PhaseBars({ data, max, unit = '' }: { data: PhaseMetricAverage[]
           <View
             key={d.phase}
             style={styles.row}
-            accessibilityLabel={`${PHASE_TITLE[d.phase]}: average ${d.average}${unit} from ${d.n} days`}>
+            accessibilityLabel={`${PHASE_TITLE[d.phase]}: average ${d.average}${unit} from ${plural(d.n, 'day')}`}>
             <AppText variant="caption" tone="muted" style={styles.label} numberOfLines={1}>
               {d.phase === 'fertile' ? 'Est. fertile' : PHASE_TITLE[d.phase].replace(' phase', '')}
             </AppText>
