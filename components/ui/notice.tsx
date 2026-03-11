@@ -9,6 +9,15 @@ import { AppText } from './text';
 
 type Tone = 'info' | 'caution' | 'danger' | 'privacy';
 
+/**
+ * True when children are only strings/numbers (including mixed JSX text like
+ * `You logged {n} days`). Those must be wrapped in <Text> — raw text inside a
+ * <View> crashes on iOS/Android.
+ */
+function isTextOnly(children: React.ReactNode): boolean {
+  return React.Children.toArray(children).every((c) => typeof c === 'string' || typeof c === 'number');
+}
+
 /** Inline notice for disclaimers, privacy notes and warnings. */
 export function Notice({ tone = 'info', title, children }: { tone?: Tone; title?: string; children: React.ReactNode }) {
   const p = usePalette();
@@ -28,7 +37,7 @@ export function Notice({ tone = 'info', title, children }: { tone?: Tone; title?
             {title}
           </AppText>
         )}
-        {typeof children === 'string' ? (
+        {isTextOnly(children) ? (
           <AppText variant="callout" tone="muted">
             {children}
           </AppText>
