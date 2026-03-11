@@ -37,9 +37,11 @@ export default function HomeScreen() {
 
       {recoveryNotice && (
         <Notice tone="caution" title="Data recovered">
-          {`${recoveryNotice} `}
-          <AppText variant="callout" tone="primary" onPress={dismissRecoveryNotice}>
-            Dismiss
+          <AppText variant="callout" tone="muted">
+            {`${recoveryNotice} `}
+            <AppText variant="callout" tone="primary" onPress={dismissRecoveryNotice}>
+              Dismiss
+            </AppText>
           </AppText>
         </Notice>
       )}
