@@ -14,6 +14,7 @@
 import type { CycleSummary } from '../cycle/engine';
 import { addDays, ageOn, formatShort, type ISODate } from '../domain/dates';
 import { symptomLabel } from '../domain/symptoms';
+import { plural } from '../ui/plural';
 import type { HealthData } from '../domain/types';
 import {
   METRIC_LABELS,
@@ -37,7 +38,8 @@ export type Topic =
 const TOPIC_PATTERNS: Record<Topic, RegExp> = {
   energy: /\b(tired|fatigue|exhaust|energy|drained|sleepy|lethargic|weak)\w*/i,
   sleep: /\b(sleep|insomnia|rest|night|wake|waking|dream)\w*/i,
-  mood: /\b(mood|sad|anxious|anxiety|depress|irritab|angry|emotional|stress|cry|low|happy|feel(ing)?)\w*/i,
+  // Deliberately excludes generic words like "feel" or "low": "feeling tired" is an energy question.
+  mood: /\b(mood|sad|anxious|anxiety|depress|irritab|angry|emotional|stress|cry|crying|happy|low mood|down)\w*/i,
   pain: /\b(pain|cramp|ache|hurt|headache|migraine|sore|tender)\w*/i,
   cycle: /\b(period|cycle|ovulat|fertile|late|early|bleed|spotting|phase|pms|luteal|follicular|menstrua)\w*/i,
   skin: /\b(acne|skin|spots|pimple|breakout|oily|dry skin)\w*/i,
@@ -152,7 +154,7 @@ export function buildEvaContext(
       };
     }
     if (cycle.phase.daysLate) ctx.cycle.daysLate = cycle.phase.daysLate;
-    sources.add(`${cycle.periods.length} logged periods`);
+    sources.add(plural(cycle.periods.length, 'logged period'));
   }
 
   const last14 = Object.values(data.logs).filter((l) => l.date > addDays(today, -14) && l.date <= today);
@@ -166,7 +168,7 @@ export function buildEvaContext(
         days: s.count,
       })),
     };
-    sources.add(`${report.month.daysLogged} check-ins (30 days)`);
+    sources.add(`${plural(report.month.daysLogged, 'check-in')} (30 days)`);
   }
 
   // Topical retrieval of day-level entries (max 14 days).
@@ -189,7 +191,7 @@ export function buildEvaContext(
       .slice(0, 14);
     if (days.length) {
       ctx.relevantDays = days;
-      sources.add(`${days.length} relevant days`);
+      sources.add(plural(days.length, 'relevant day'));
     }
   }
 

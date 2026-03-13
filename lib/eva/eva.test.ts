@@ -110,6 +110,13 @@ describe('buildEvaContext', () => {
     expect(ctx.sources.length).toBeGreaterThan(0);
   });
 
+  it('treats "feeling tired" as energy, not mood', () => {
+    const t = detectTopics('Why have I been feeling so tired lately?');
+    expect(t).toContain('energy');
+    expect(t).not.toContain('mood');
+    expect(detectTopics('I have been feeling really low and anxious')).toContain('mood');
+  });
+
   it('defaults to summary for vague questions', () => {
     expect(detectTopics('hello there')).toEqual(['summary']);
   });
