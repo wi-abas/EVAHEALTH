@@ -328,7 +328,8 @@ export function estimatePhase(
   const cycleDay = diffDays(currentStart, today) + 1;
   const confidence = confidenceFor(stats);
 
-  if (inPeriod) return { phase: 'menstrual', cycleDay, confidence };
+  // Bleeding logged today is an observation, not an estimate.
+  if (inPeriod) return { phase: 'menstrual', cycleDay, confidence: 'high' };
 
   if (next && today > next.latest) {
     return {
@@ -362,7 +363,10 @@ export function estimatePhase(
   else if (today <= fertileEnd) phase = 'fertile';
   else phase = 'luteal';
 
-  return { phase, cycleDay, confidence: phaseConfidence, ovulation };
+  // Early follicular days depend only on period timing, so they keep the
+  // cycle-level confidence. Anything tied to ovulation is downgraded.
+  const resultConfidence = phase === 'follicular' || phase === 'menstrual' ? confidence : phaseConfidence;
+  return { phase, cycleDay, confidence: resultConfidence, ovulation };
 }
 
 /* -------------------------------------------------------------------------- */

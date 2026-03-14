@@ -188,7 +188,19 @@ describe('summarizeCycle — phases', () => {
   });
 
   it('is follicular after the period, before the fertile window', () => {
-    expect(summarizeCycle(days, addDays(last, 6)).phase.phase).toBe('follicular');
+    const p = summarizeCycle(days, addDays(last, 6)).phase;
+    expect(p.phase).toBe('follicular');
+    // Depends only on period timing, so it keeps the cycle-level confidence.
+    expect(p.confidence).toBe('high');
+  });
+
+  it('downgrades confidence for ovulation-dependent phases', () => {
+    expect(summarizeCycle(days, addDays(last, 22)).phase.confidence).toBe('medium');
+  });
+
+  it('treats logged bleeding as high confidence', () => {
+    const s = summarizeCycle([{ date: '2026-11-29', flow: 'medium' }], '2026-11-29');
+    expect(s.phase).toMatchObject({ phase: 'menstrual', confidence: 'high' });
   });
 
   it('places estimated ovulation ~14 days before the next period', () => {
