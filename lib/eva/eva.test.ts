@@ -115,6 +115,8 @@ describe('buildEvaContext', () => {
     expect(t).toContain('energy');
     expect(t).not.toContain('mood');
     expect(detectTopics('I have been feeling really low and anxious')).toContain('mood');
+    expect(t).not.toContain('cycle'); // "lately" is not "late"
+    expect(detectTopics('My period is late')).toContain('cycle');
   });
 
   it('defaults to summary for vague questions', () => {

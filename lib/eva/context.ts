@@ -41,7 +41,8 @@ const TOPIC_PATTERNS: Record<Topic, RegExp> = {
   // Deliberately excludes generic words like "feel" or "low": "feeling tired" is an energy question.
   mood: /\b(mood|sad|anxious|anxiety|depress|irritab|angry|emotional|stress|cry|crying|happy|low mood|down)\w*/i,
   pain: /\b(pain|cramp|ache|hurt|headache|migraine|sore|tender)\w*/i,
-  cycle: /\b(period|cycle|ovulat|fertile|late|early|bleed|spotting|phase|pms|luteal|follicular|menstrua)\w*/i,
+  // "late"/"early" must be whole words: "lately" is not a cycle question.
+  cycle: /\b(period|cycle|ovulat|fertile|bleed|spotting|phase|pms|luteal|follicular|menstrua)\w*|\b(late|early)\b/i,
   skin: /\b(acne|skin|spots|pimple|breakout|oily|dry skin)\w*/i,
   digestion: /\b(bloat|nausea|appetite|craving|stomach|digest|constipat|diarrh)\w*/i,
   medication: /\b(medication|medicine|pill|supplement|contracepti|iud|implant|dose)\w*/i,
