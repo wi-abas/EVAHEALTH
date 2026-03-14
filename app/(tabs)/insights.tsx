@@ -76,7 +76,7 @@ export default function InsightsScreen() {
 
       <Card style={{ gap: Spacing.md }}>
         <View style={styles.chartHeader}>
-          <View>
+          <View style={styles.chartTitle}>
             <AppText variant="heading">{METRIC_LABELS[metric]}</AppText>
             <AppText variant="caption" tone="muted">
               {avg !== undefined
@@ -84,7 +84,7 @@ export default function InsightsScreen() {
                 : `No ${METRIC_LABELS[metric].toLowerCase()} logged in this period`}
             </AppText>
           </View>
-          <View style={{ width: 120 }}>
+          <View style={styles.rangeControl}>
             <SegmentedControl
               options={[
                 { value: 14, label: '14d' },
@@ -165,6 +165,8 @@ export default function InsightsScreen() {
 
 const styles = StyleSheet.create({
   chartHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: Spacing.md },
+  chartTitle: { flex: 1, minWidth: 0 },
+  rangeControl: { width: 112, flexShrink: 0 },
   symptomRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   symptomLabel: { width: 120 },
   track: { flex: 1, height: 8, borderRadius: 4, overflow: 'hidden' },
