@@ -3,7 +3,7 @@
  * so validation and invariants live in one tested place.
  */
 
-import { ageOn, isISODate, type ISODate } from '../domain/dates';
+import { addDays, ageOn, isISODate, type ISODate } from '../domain/dates';
 import type {
   ChatMessage,
   Consent,
@@ -102,8 +102,7 @@ export function logPeriodRange(
 ): HealthData {
   let next = data;
   for (let i = 0; i < Math.min(length, LIMITS.periodLengthMax); i++) {
-    const [y, m, d] = start.split('-').map(Number);
-    const date = new Date(Date.UTC(y, m - 1, d + i)).toISOString().slice(0, 10);
+    const date = addDays(start, i);
     if (date > today) break;
     if (!next.periodDays[date]) next = setPeriodDay(next, date, flow, today);
   }
