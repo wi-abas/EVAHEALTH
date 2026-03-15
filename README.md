@@ -1,50 +1,47 @@
-# Welcome to your Expo app 👋
+# EvaHealth
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A personal health intelligence app for women aged 16–30. Track your cycle,
+symptoms, mood, energy and sleep; see patterns explained in plain language;
+and prepare better questions for your doctor.
 
-## Get started
+EvaHealth is **local-first**: your health data stays on your device. Eva, the
+built-in companion, answers on-device by default and only uses the cloud if
+you explicitly turn that on.
 
-1. Install dependencies
+> EvaHealth is for information and self-tracking. It does not diagnose, treat
+> or prevent any condition, and its predictions must not be used as
+> contraception.
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run it
 
 ```bash
-npm run reset-project
+npm install
+npm start          # then press i / a / w for iOS, Android or web
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Check it
 
-## Learn more
+```bash
+npm test           # unit tests (vitest) for all health logic
+npm run typecheck
+npm run lint
+npm run check      # all three
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## Optional: cloud Eva replies
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+The app works fully without a backend. To enable cloud replies:
 
-## Join the community
+1. Create a Supabase project and enable **Anonymous sign-ins**.
+2. Apply `supabase/migrations/`.
+3. `supabase secrets set ANTHROPIC_API_KEY=...` and deploy
+   `supabase/functions/eva-chat`.
+4. Copy `.env.example` to `.env` and fill in `EXPO_PUBLIC_SUPABASE_URL` and
+   `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
+5. In the app: Profile → Privacy → Cloud replies.
 
-Join our community of developers creating universal apps.
+## Docs
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- [Architecture](docs/ARCHITECTURE.md)
+- [Security & privacy](docs/SECURITY.md) — including open pre-launch items
+- [Assessment & roadmap](docs/ASSESSMENT.md)
