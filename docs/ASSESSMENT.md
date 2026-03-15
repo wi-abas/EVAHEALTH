@@ -60,11 +60,11 @@ Critical issues found:
 
 | Priority | Item | Status |
 | --- | --- | --- |
-| P0 | Tooling, tests, design system, domain models, storage + migrations, consent & age gate | This iteration |
-| P1 | Cycle tracking: period logging, history, predictions with ranges, phase estimates, irregularity | This iteration |
-| P2 | Daily check-ins: mood, energy, sleep, pain, symptoms, notes | This iteration |
-| P3 | Insights: trends, phase patterns, correlations, weekly changes | This iteration |
-| P4 | Eva AI: grounded context, safety triage, secure edge function | This iteration |
+| P0 | Tooling, tests, design system, domain models, storage + migrations, consent & age gate | **Done** |
+| P1 | Cycle tracking: period logging, history, predictions with ranges, phase estimates, irregularity | **Done** |
+| P2 | Daily check-ins: mood, energy, sleep, pain, symptoms, notes | **Done** |
+| P3 | Insights: trends, phase patterns, correlations, weekly changes | **Done** |
+| P4 | Eva AI: grounded context, safety triage, secure edge function | **Done** (edge function not yet deployed) |
 | P0-next | Encryption at rest (SQLCipher via `expo-sqlite` + key in `expo-secure-store`) | **Open** |
 | P0-next | Supabase Auth + optional encrypted sync | **Open** |
 | P0-next | Legal review: GDPR Art. 9, DPIA, age of digital consent per member state (13–16), MDR qualification | **Open** |
