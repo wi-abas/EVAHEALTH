@@ -2,6 +2,8 @@
   "name": "evahealth",
   "main": "expo-router/entry",
   "version": "1.0.0",
+  "license": "UNLICENSED",
+  "private": true,
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",

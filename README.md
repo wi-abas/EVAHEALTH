@@ -45,3 +45,7 @@ The app works fully without a backend. To enable cloud replies:
 - [Architecture](docs/ARCHITECTURE.md)
 - [Security & privacy](docs/SECURITY.md) — including open pre-launch items
 - [Assessment & roadmap](docs/ASSESSMENT.md)
+
+## Licence
+
+All rights reserved. The code is visible for viewing only. See [LICENSE](LICENSE).
